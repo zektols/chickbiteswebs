@@ -29,10 +29,12 @@ SELECT
   p.short_description
 FROM (
   VALUES
-    ('cilin', 'Cilin Sweet Cheese', 'cilin-sweet-cheese', 'Bubuk keju dengan cita rasa gurih dan sedikit manis.', 'Cilin (Cireng Kulit) goreng renyah berpadu bubuk keju gurih dengan sentuhan rasa manis yang seimbang. Cocok untuk menemani waktu santai dan nugas.', 'CB-CIL-SC', TRUE),
-    ('cilin', 'Cilin Spicy', 'cilin-spicy', 'Sensasi pedas untuk pecinta makanan pedas.', 'Cilin (Cireng Kulit) dengan taburan bumbu pedas aromatik yang bikin nagih. Renyah di luar, kenyal nikmat di dalam.', 'CB-CIL-SP', TRUE),
-    ('cilin', 'Cilin Original Savory', 'cilin-original-savory', 'Rasa asin gurih yang sederhana dan nikmat.', 'Cilin (Cireng Kulit) klasik dengan bumbu asin gurih autentik. Pilihan aman yang selalu bikin pengen nambah.', 'CB-CIL-OS', TRUE),
-    ('cilin', 'Cilin Spicy Cheese', 'cilin-spicy-cheese', 'Perpaduan keju gurih dengan sensasi pedas.', 'Kombinasi creamy gurihnya keju dan hentakan pedas yang pas di setiap gigitan Cilin yang renyah.', 'CB-CIL-SPC', TRUE),
+    ('cilin', 'Cilin Original', 'cilin-original', 'Rasa asin gurih klasik yang renyah dan autentik.', 'Cilin (Cireng Kulit) original goreng renyah dengan rasa gurih autentik yang sederhana dan selalu bikin nagih.', 'CB-CIL-OR', TRUE),
+    ('cilin', 'Cilin Balado', 'cilin-balado', 'Bumbu tabur balado pedas manis gurih yang bikin nagih.', 'Cilin (Cireng Kulit) renyah berpadu bumbu tabur balado pedas gurih dengan aroma khas yang menggugah selera.', 'CB-CIL-BL', TRUE),
+    ('cilin', 'Cilin Keju', 'cilin-keju', 'Bumbu tabur keju dengan cita rasa gurih lembut.', 'Cilin (Cireng Kulit) goreng renyah dengan bumbu tabur keju gurih yang pas untuk menemani waktu santai dan nugas.', 'CB-CIL-KJ', TRUE),
+    ('cilin', 'Cilin BBQ', 'cilin-bbq', 'Bumbu tabur BBQ dengan aroma smokey gurih yang kaya.', 'Cilin (Cireng Kulit) renyah dibalut bumbu tabur BBQ smokey gurih manis yang berkarakter.', 'CB-CIL-BBQ', TRUE),
+    ('cilin', 'Cilin Rumput Laut', 'cilin-rumput-laut', 'Bumbu tabur rumput laut gurih umami yang unik.', 'Cilin (Cireng Kulit) dengan taburan bumbu rumput laut wangi dan gurih umami yang bikin susah berhenti ngemil.', 'CB-CIL-RL', TRUE),
+    ('cilin', 'Cilin Jagung Manis', 'cilin-jagung-manis', 'Bumbu tabur jagung manis dengan paduan manis gurih nikmat.', 'Cilin (Cireng Kulit) renyah berpadu bumbu tabur jagung manis yang wangi, manis gurih, dan disukai semua usia.', 'CB-CIL-JM', TRUE),
     ('drinks', 'Es Teh', 'es-teh', 'Minuman teh dingin yang menyegarkan.', 'Es Teh segar racikan pas untuk menetralkan gurih dan pedasnya Cilin ChickBites.', 'CB-DRK-ET', TRUE)
 ) AS p(cat_slug, name, slug, short_description, description, sku, is_featured)
 JOIN public.product_categories c ON c.slug = p.cat_slug

@@ -7,16 +7,20 @@ import { createAdminNotification } from '@/lib/auth/audit';
 function computeRecommendation(preferred: string, flavor?: string): string {
   if (preferred === 'Es Teh') return 'es-teh';
   switch (flavor) {
-    case 'Sweet Cheese':
-      return 'cilin-sweet-cheese';
-    case 'Spicy':
-      return 'cilin-spicy';
-    case 'Original Savory':
-      return 'cilin-original-savory';
-    case 'Spicy Cheese':
-      return 'cilin-spicy-cheese';
+    case 'Original':
+      return 'cilin-original';
+    case 'Balado':
+      return 'cilin-balado';
+    case 'Keju':
+      return 'cilin-keju';
+    case 'BBQ':
+      return 'cilin-bbq';
+    case 'Rumput Laut':
+      return 'cilin-rumput-laut';
+    case 'Jagung Manis':
+      return 'cilin-jagung-manis';
     default:
-      return 'cilin-spicy-cheese';
+      return 'cilin-balado';
   }
 }
 

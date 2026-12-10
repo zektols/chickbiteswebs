@@ -13,10 +13,12 @@ const PRODUCT_OPTIONS = [
 ] as const;
 
 const FLAVOR_OPTIONS = [
-  { value: 'Sweet Cheese', title: 'Sweet Cheese', desc: 'Gurih keju dengan sentuhan manis.' },
-  { value: 'Spicy', title: 'Spicy', desc: 'Sensasi pedas berkarakter.' },
-  { value: 'Original Savory', title: 'Original Savory', desc: 'Asin gurih klasik yang autentik.' },
-  { value: 'Spicy Cheese', title: 'Spicy Cheese', desc: 'Perpaduan creamy keju dan pedas.' },
+  { value: 'Original', title: 'Original', desc: 'Asin gurih klasik yang renyah autentik.' },
+  { value: 'Balado', title: 'Balado (Bumbu Tabur)', desc: 'Pedas manis gurih bumbu tabur balado.' },
+  { value: 'Keju', title: 'Keju (Bumbu Tabur)', desc: 'Bumbu tabur keju gurih creamy.' },
+  { value: 'BBQ', title: 'BBQ (Bumbu Tabur)', desc: 'Bumbu tabur BBQ smokey yang kaya rasa.' },
+  { value: 'Rumput Laut', title: 'Rumput Laut (Bumbu Tabur)', desc: 'Gurih umami bumbu tabur rumput laut.' },
+  { value: 'Jagung Manis', title: 'Jagung Manis (Bumbu Tabur)', desc: 'Manis gurih bumbu tabur jagung manis.' },
 ] as const;
 
 const FREQUENCY_OPTIONS = [
@@ -29,7 +31,7 @@ export function FlavorMatchSurvey() {
   const { showToast } = useToast();
   const [step, setStep] = useState(0);
   const [preferredProduct, setPreferredProduct] = useState<'Cilin' | 'Es Teh' | 'Both'>('Cilin');
-  const [favoriteFlavor, setFavoriteFlavor] = useState<string>('Sweet Cheese');
+  const [favoriteFlavor, setFavoriteFlavor] = useState<string>('Original');
   const [frequency, setFrequency] = useState<'Every Day' | 'A Few Times a Week' | 'Occasionally'>('A Few Times a Week');
   const [reason, setReason] = useState('');
   const [fullName, setFullName] = useState('');

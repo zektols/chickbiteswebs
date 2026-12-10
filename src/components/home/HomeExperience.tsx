@@ -15,40 +15,58 @@ gsap.registerPlugin(ScrollTrigger);
 
 const FLAVOR_SHOWCASE = [
   {
-    slug: 'cilin-sweet-cheese',
-    name: 'Sweet Cheese',
-    tag: 'Creamy & Balanced',
-    accent: '#FFD45D',
-    textDark: true,
-    description: 'Bubuk keju dengan cita rasa gurih dan sedikit manis.',
-    notes: 'Perpaduan keju lembut dengan sentuhan manis yang pas menemani waktu santai.',
-  },
-  {
-    slug: 'cilin-spicy',
-    name: 'Spicy',
-    tag: 'Bold Heat',
-    accent: '#E97826',
-    textDark: false,
-    description: 'Sensasi pedas untuk pecinta makanan pedas.',
-    notes: 'Taburan cabai pilihan dengan aroma rempah hangat yang langsung terasa di gigitan pertama.',
-  },
-  {
-    slug: 'cilin-original-savory',
-    name: 'Original Savory',
+    slug: 'cilin-original',
+    name: 'Original',
     tag: 'Pure Classic',
     accent: '#F2B64D',
     textDark: true,
-    description: 'Rasa asin gurih yang sederhana dan nikmat.',
-    notes: 'Fokus pada kerenyahan kulit cireng autentik dengan bumbu gurih yang tidak pernah membosankan.',
+    description: 'Rasa asin gurih klasik yang renyah dan autentik.',
+    notes: 'Menonjolkan kerenyahan kulit cireng asli dengan gurih sederhana yang selalu bikin nagih.',
   },
   {
-    slug: 'cilin-spicy-cheese',
-    name: 'Spicy Cheese',
-    tag: 'Signature Fusion',
+    slug: 'cilin-balado',
+    name: 'Balado (Bumbu Tabur)',
+    tag: 'Spicy Tangy',
+    accent: '#E97826',
+    textDark: false,
+    description: 'Bumbu tabur balado pedas manis gurih khas jajanan favorit.',
+    notes: 'Taburan balado aromatik yang merata sempurna di setiap gigitan Cilin yang garing.',
+  },
+  {
+    slug: 'cilin-keju',
+    name: 'Keju (Bumbu Tabur)',
+    tag: 'Creamy Savory',
+    accent: '#FFD45D',
+    textDark: true,
+    description: 'Bumbu tabur keju gurih lembut yang disukai semua kalangan.',
+    notes: 'Rasa keju creamy yang gurih dan pas menemani waktu santai atau nugas di kampus.',
+  },
+  {
+    slug: 'cilin-bbq',
+    name: 'BBQ (Bumbu Tabur)',
+    tag: 'Smokey Rich',
     accent: '#4A2615',
     textDark: false,
-    description: 'Perpaduan keju gurih dengan sensasi pedas.',
-    notes: 'Creamy gurihnya keju bertemu hentakan pedas yang seimbang — bikin susah berhenti ngemil.',
+    description: 'Bumbu tabur BBQ dengan aroma smokey gurih manis yang kaya.',
+    notes: 'Sensasi barbekyu gurih berkarakter yang berpadu renyah dengan kulit cireng hangat.',
+  },
+  {
+    slug: 'cilin-rumput-laut',
+    name: 'Rumput Laut (Bumbu Tabur)',
+    tag: 'Umami Crisp',
+    accent: '#2F5233',
+    textDark: false,
+    description: 'Bumbu tabur rumput laut gurih umami yang unik dan ringan.',
+    notes: 'Aroma nori/rumput laut yang wangi dan gurih seimbang di setiap potongan Cilin.',
+  },
+  {
+    slug: 'cilin-jagung-manis',
+    name: 'Jagung Manis (Bumbu Tabur)',
+    tag: 'Sweet Crunch',
+    accent: '#F59E0B',
+    textDark: true,
+    description: 'Bumbu tabur jagung manis gurih dengan aroma hangat yang nikmat.',
+    notes: 'Perpaduan manis gurih jagung yang ringan, ramah di lidah, dan bikin susah berhenti ngemil.',
   },
 ];
 
@@ -207,8 +225,8 @@ export function HomeExperience({
               </p>
               <div className="grid grid-cols-2 gap-6 border-t border-[#4A2615]/10 pt-6 sm:grid-cols-3">
                 <div>
-                  <p className="font-display text-2xl font-bold text-[#4A2615]">4 Rasa</p>
-                  <p className="mt-1 text-xs text-[#24201D]/65">Bumbu Tabur Pilihan</p>
+                  <p className="font-display text-2xl font-bold text-[#4A2615]">6 Rasa</p>
+                  <p className="mt-1 text-xs text-[#24201D]/65">Original & 5 Bumbu Tabur</p>
                 </div>
                 <div>
                   <p className="font-display text-2xl font-bold text-[#E97826]">Cilin</p>
@@ -253,7 +271,7 @@ export function HomeExperience({
                   <Flame className="h-5 w-5 text-[#E97826]" />
                   <h3 className="mt-3 font-semibold text-[#FFFFFF]">Signature Seasoning</h3>
                   <p className="mt-1 text-xs leading-relaxed text-[#FFF8EB]/75">
-                    Dari manis gurih Sweet Cheese sampai pedas nikmat Spicy & Spicy Cheese.
+                    Dari gurih Original hingga bumbu tabur Balado, Keju, BBQ, Rumput Laut, dan Jagung Manis.
                   </p>
                 </div>
               </div>
@@ -309,7 +327,7 @@ export function HomeExperience({
         </section>
       )}
 
-      {/* C. FLAVOR EXPERIENCE (4 SEASONING OPTIONS) */}
+      {/* C. FLAVOR EXPERIENCE (6 SEASONING OPTIONS) */}
       <section className="reveal-section border-b border-[#4A2615]/10 bg-[#FFF8EB] py-20 sm:py-28">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
@@ -318,7 +336,7 @@ export function HomeExperience({
                 03 / Flavor Experience
               </p>
               <h2 className="mt-3 font-display text-4xl font-bold text-[#4A2615] sm:text-5xl">
-                Four Moods of Crunch.
+                Six Moods of Crunch.
               </h2>
             </div>
             <Link
