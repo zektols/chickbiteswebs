@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+:root {
+  --cb-chocolate: #4A2615;
+  --cb-orange: #E97826;
+  --cb-yellow: #FFD45D;
+  --cb-cream: #FFF8EB;
+  --cb-gold: #F2B64D;
+  --cb-white: #FFFFFF;
+  --cb-charcoal: #24201D;
+  --background: #FFF8EB;
+  --foreground: #24201D;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-chocolate: #4A2615;
+  --color-cb-orange: #E97826;
+  --color-cb-yellow: #FFD45D;
+  --color-cb-cream: #FFF8EB;
+  --color-cb-gold: #F2B64D;
+  --color-cb-charcoal: #24201D;
+  --font-display: var(--font-fraunces);
+  --font-sans: var(--font-jakarta);
+  --font-mono: var(--font-jetbrains);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--cb-cream);
+  color: var(--cb-charcoal);
+  font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-fraunces), Georgia, serif;
+}
+
+.font-mono-code {
+  font-family: var(--font-jetbrains), monospace;
+}
+
+/* Editorial grain subtle texture overlay */
+.editorial-surface {
+  background-image: radial-gradient(rgba(74, 38, 21, 0.04) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.reduced-motion *,
+.reduced-motion *::before,
+.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

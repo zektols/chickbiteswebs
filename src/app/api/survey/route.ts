@@ -1,0 +1,74 @@
+import { NextResponse } from 'next/server';
+import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { createAdminSupabaseClient } from '@/lib/supabase/admin';
+import { surveySchema } from '@/lib/utils/validation';
+import { createAdminNotification } from '@/lib/auth/audit';
+
+function computeRecommendation(preferred: string, flavor?: string): string {
+  if (preferred === 'Es Teh') return 'es-teh';
+  switch (flavor) {
+    case 'Sweet Cheese':
+      return 'cilin-sweet-cheese';
+    case 'Spicy':
+      return 'cilin-spicy';
+    case 'Original Savory':
+      return 'cilin-original-savory';
+    case 'Spicy Cheese':
+      return 'cilin-spicy-cheese';
+    default:
+      return 'cilin-spicy-cheese';
+  }
+}
+
+export async function POST(request: Request) {
+  const body = await request.json();
+  const parsed = surveySchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message || 'Jawaban survey belum lengkap' },
+      { status: 400 }
+    );
+  }
+
+  const recommendedSlug = computeRecommendation(
+    parsed.data.preferredProduct,
+    parsed.data.favoriteCilinFlavor
+  );
+
+  const admin = createAdminSupabaseClient();
+  const supabase = await createServerSupabaseClient();
+
+  if (admin && supabase) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    const { error } = await admin.from('survey_responses').insert({
+      user_id: user?.id ?? null,
+      full_name: parsed.data.fullName,
+      email: parsed.data.email || '',
+      preferred_product: parsed.data.preferredProduct,
+      favorite_cilin_flavor: parsed.data.favoriteCilinFlavor || '',
+      snack_frequency: parsed.data.snackFrequency,
+      reason: parsed.data.reason,
+      recommended_product_slug: recommendedSlug,
+    });
+
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    await createAdminNotification({
+      type: 'new_survey',
+      title: 'Respon Find Your Match Baru',
+      message: `${parsed.data.fullName} memilih ${parsed.data.preferredProduct}${parsed.data.favoriteCilinFlavor ? ` (${parsed.data.favoriteCilinFlavor})` : ''}.`,
+      relatedEntity: 'survey_responses',
+    });
+  }
+
+  return NextResponse.json({
+    ok: true,
+    recommendedSlug,
+    savedToDatabase: Boolean(admin),
+  });
+}
