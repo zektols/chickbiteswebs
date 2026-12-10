@@ -215,7 +215,7 @@ export function QrisPaymentView({
           </div>
 
           <div className="rounded-2xl bg-[#FFF8EB] p-4 text-xs leading-relaxed text-[#4A2615]/85 whitespace-pre-line">
-            {qris.instructions}
+            {(qris.instructions || '').replace(/\\n/g, '\n')}
           </div>
         </div>
 

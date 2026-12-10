@@ -19,7 +19,9 @@ export function SettingsManager({
   const [qrisActive, setQrisActive] = useState(initialQris.is_active);
   const [merchantName, setMerchantName] = useState(initialQris.merchant_name);
   const [qrisImageUrl, setQrisImageUrl] = useState(initialQris.qris_image_url);
-  const [instructions, setInstructions] = useState(initialQris.instructions);
+  const [instructions, setInstructions] = useState(
+    (initialQris.instructions || '').replace(/\\n/g, '\n')
+  );
   const [expMinutes, setExpMinutes] = useState(String(initialQris.expiration_minutes || 1440));
   const [uploadingQris, setUploadingQris] = useState(false);
 
