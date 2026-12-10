@@ -6,6 +6,7 @@ import { Navbar } from './Navbar';
 import { SearchModal } from './SearchModal';
 import { CartDrawer } from './CartDrawer';
 import { Footer } from './Footer';
+import { IntroReveal } from '@/components/brand/IntroReveal';
 import type { AnnouncementSettings, ContactInfo, Product } from '@/lib/types/commerce';
 
 export function StorefrontShell({
@@ -25,6 +26,7 @@ export function StorefrontShell({
 
   return (
     <div className="flex min-h-screen flex-col bg-[#FFF8EB] text-[#24201D]">
+      <IntroReveal />
       <AnnouncementBar announcement={announcement} />
       <Navbar onOpenSearch={() => setSearchOpen(true)} transparentHero={transparentHero} />
       <main className="flex-1">{children}</main>

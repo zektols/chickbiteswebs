@@ -47,7 +47,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           if (Array.isArray(parsed)) setItems(parsed);
         }
         const prefMotion = localStorage.getItem('chickbites_reduced_motion');
-        if (prefMotion === 'true') {
+        const osReduced =
+          prefMotion === null &&
+          window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        if (prefMotion === 'true' || osReduced) {
           setReducedMotion(true);
           document.documentElement.classList.add('reduced-motion');
         }

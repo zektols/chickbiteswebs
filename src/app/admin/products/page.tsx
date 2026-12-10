@@ -15,7 +15,7 @@ export default async function AdminProductsPage() {
     ? await Promise.all([
         admin
           .from('products')
-          .select('*, category:product_categories(name), media:product_media(id, media_url, media_type)')
+          .select('*, category:product_categories(name), media:product_media(id, media_url, media_type, alt_text, is_featured, sort_order)')
           .order('created_at', { ascending: false }),
         admin.from('product_categories').select('id, name').order('sort_order', { ascending: true }),
       ])

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { NotificationBell } from '@/components/layout/NotificationBell';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   Activity,
@@ -224,6 +225,8 @@ export function AdminShell({
               CHICKBITES OPERATIONS
             </p>
           </div>
+          <div className="flex items-center gap-2">
+          <NotificationBell scope="admin" />
           <Link
             href="/admin/settings"
             className="inline-flex items-center gap-1.5 rounded-full border border-[#4A2615]/15 bg-[#FFF8EB] px-3 py-1.5 text-xs font-semibold text-[#4A2615] hover:border-[#E97826]"
@@ -231,6 +234,7 @@ export function AdminShell({
             <Settings className="h-3.5 w-3.5 text-[#E97826]" />
             QRIS & Settings
           </Link>
+          </div>
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>

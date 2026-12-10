@@ -12,6 +12,8 @@ import {
   formatPaymentStatusLabel,
   toWhatsAppUrl,
 } from '@/lib/utils/format';
+import { allowedNextStatuses } from '@/lib/orders/transitions';
+import type { OrderStatus } from '@/lib/types/commerce';
 
 export function AdminOrderDetailClient({
   order,
@@ -60,7 +62,7 @@ export function AdminOrderDetailClient({
   const [cancelReason, setCancelReason] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const updateOrder = async (nextStatus?: string) => {
+  const updateOrder = async (nextStatus?: string, markRefunded = false) => {
     setBusy(true);
     try {
       const res = await fetch('/api/admin/orders', {
@@ -71,6 +73,7 @@ export function AdminOrderDetailClient({
           nextStatus,
           cancellationReason: nextStatus === 'cancelled' ? cancelReason : undefined,
           internalNotes: notes,
+          markRefunded,
         }),
       });
       const json = await res.json();
@@ -200,7 +203,13 @@ export function AdminOrderDetailClient({
               { status: 'preparing', label: 'Mark Preparing' },
               { status: 'ready', label: 'Mark Ready' },
               { status: 'completed', label: 'Mark Completed' },
-            ].map((btn) => (
+            ]
+              .filter((btn) =>
+                allowedNextStatuses(order.order_status as OrderStatus, order.payment_status).includes(
+                  btn.status as OrderStatus
+                )
+              )
+              .map((btn) => (
               <button
                 key={btn.status}
                 type="button"
@@ -211,6 +220,23 @@ export function AdminOrderDetailClient({
                 {btn.label}
               </button>
             ))}
+            {allowedNextStatuses(order.order_status as OrderStatus, order.payment_status).filter(
+              (st) => st !== 'cancelled'
+            ).length === 0 && (
+              <p className="text-xs text-[#24201D]/60">
+                Tidak ada langkah lanjutan untuk status ini.
+              </p>
+            )}
+            {order.order_status === 'cancelled' && order.payment_status === 'paid' && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => updateOrder(undefined, true)}
+                className="rounded-full border border-[#E97826] px-4 py-2 text-xs font-bold text-[#E97826] disabled:opacity-50"
+              >
+                Tandai Sudah Refund
+              </button>
+            )}
           </div>
 
           <div className="border-t border-[#4A2615]/10 pt-4 space-y-2">
@@ -233,6 +259,7 @@ export function AdminOrderDetailClient({
             </button>
           </div>
 
+          {['completed', 'cancelled'].includes(order.order_status) ? null : (
           <div className="border-t border-[#4A2615]/10 pt-4 space-y-2">
             <label className="block text-xs font-bold text-red-700">
               Batalkan Pesanan (Alasan Wajib)
@@ -254,6 +281,7 @@ export function AdminOrderDetailClient({
               </button>
             </div>
           </div>
+          )}
         </div>
 
         <div className="lg:col-span-5 rounded-3xl border border-[#4A2615]/12 bg-[#FFFFFF] p-6 space-y-3">

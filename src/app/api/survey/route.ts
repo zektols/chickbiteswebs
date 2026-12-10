@@ -1,3 +1,4 @@
+import { rateLimit } from '@/lib/security/rate-limit';
 import { NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
@@ -25,6 +26,9 @@ function computeRecommendation(preferred: string, flavor?: string): string {
 }
 
 export async function POST(request: Request) {
+  const limited = rateLimit(request, 'survey:submit', 5, 600000);
+  if (limited) return limited;
+
   const body = await request.json();
   const parsed = surveySchema.safeParse(body);
   if (!parsed.success) {

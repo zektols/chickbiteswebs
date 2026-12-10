@@ -1,3 +1,4 @@
+import { rateLimit } from '@/lib/security/rate-limit';
 import { NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
@@ -42,6 +43,9 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ orderNumber: string }> }
 ) {
+  const limited = rateLimit(request, 'orders:cancel', 10, 600000);
+  if (limited) return limited;
+
   const { orderNumber } = await params;
   const admin = createAdminSupabaseClient();
   const supabase = await createServerSupabaseClient();

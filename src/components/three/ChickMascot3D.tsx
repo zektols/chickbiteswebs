@@ -30,6 +30,18 @@ function detectWebGLSupport(): boolean {
   }
 }
 
+/** Very low-end devices (data saver / ≤2GB RAM) get the static fallback. */
+function isConstrainedDevice(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const nav = navigator as Navigator & {
+    deviceMemory?: number;
+    connection?: { saveData?: boolean };
+  };
+  return Boolean(nav.connection?.saveData) || (nav.deviceMemory !== undefined && nav.deviceMemory <= 2);
+}
+
+const OFFICIAL_MODEL_URL = '/models/chick-mascot.glb';
+
 export function ChickMascot3D({
   scrollProgress = 0,
 }: {
@@ -38,11 +50,19 @@ export function ChickMascot3D({
   const { reducedMotion } = useCart();
   const [webglSupported, setWebglSupported] = useState(true);
   const [chirpText, setChirpText] = useState<string | null>(null);
+  const [modelUrl, setModelUrl] = useState<string | null>(null);
 
   useEffect(() => {
     queueMicrotask(() => {
-      setWebglSupported(detectWebGLSupport());
+      setWebglSupported(detectWebGLSupport() && !isConstrainedDevice());
     });
+    // Use the official GLB automatically once it is placed in public/models.
+    fetch(OFFICIAL_MODEL_URL, { method: 'HEAD' })
+      .then((res) => {
+        const type = res.headers.get('content-type') || '';
+        if (res.ok && !type.includes('text/html')) setModelUrl(OFFICIAL_MODEL_URL);
+      })
+      .catch(() => undefined);
   }, []);
 
   const handleInteract = () => {
@@ -76,6 +96,7 @@ export function ChickMascot3D({
         scrollProgress={scrollProgress}
         reducedMotion={reducedMotion}
         onInteract={handleInteract}
+        modelUrl={modelUrl}
       />
       <p className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#FFFFFF]/80 px-3 py-1 text-[11px] font-medium text-[#4A2615]/75 backdrop-blur-xs border border-[#4A2615]/10">
         Arahkan kursor atau klik maskot ChickBites

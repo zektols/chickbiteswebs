@@ -1,9 +1,13 @@
+import { rateLimit } from '@/lib/security/rate-limit';
 import { NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 import { reviewSchema } from '@/lib/utils/validation';
 
 export async function POST(request: Request) {
+  const limited = rateLimit(request, 'reviews:create', 5, 600000);
+  if (limited) return limited;
+
   const admin = createAdminSupabaseClient();
   const supabase = await createServerSupabaseClient();
   if (!admin || !supabase) {

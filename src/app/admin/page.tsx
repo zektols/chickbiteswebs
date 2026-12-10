@@ -43,11 +43,11 @@ export default async function AdminOverviewPage() {
     await Promise.all([
       admin
         .from('orders')
-        .select('id, order_number, customer_name, grand_total, payment_status, order_status, created_at, items:order_items(product_name, quantity, subtotal)')
+        .select('id, order_number, customer_name, grand_total, payment_status, order_status, created_at, items:order_items(product_name, variant_name, quantity, subtotal)')
         .order('created_at', { ascending: false }),
       admin.from('products').select('id', { count: 'exact', head: true }).eq('status', 'published'),
       admin.from('inventory').select('id, stock_quantity, low_stock_threshold, product:products(name)'),
-      admin.from('customers').select('id', { count: 'exact', head: true }),
+      admin.from('customers').select('id, created_at', { count: 'exact' }),
       admin.from('admin_notifications').select('*').order('created_at', { ascending: false }).limit(20),
       admin.from('activity_logs').select('id, actor_email, action, entity_type, created_at').order('created_at', { ascending: false }).limit(10),
     ]);
@@ -65,6 +65,7 @@ export default async function AdminOverviewPage() {
       activeProductsCount={productsRes.count ?? 0}
       lowStockItems={lowStockItems}
       customersCount={customersRes.count ?? 0}
+      customers={customersRes.data ?? []}
       notifications={notifRes.data ?? []}
       recentLogs={logsRes.data ?? []}
     />

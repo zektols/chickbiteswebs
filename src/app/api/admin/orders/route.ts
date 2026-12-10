@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 import { getAuthenticatedAdmin } from '@/lib/auth/permissions';
 import { createCustomerNotification, recordActivityLog } from '@/lib/auth/audit';
+import { canTransition } from '@/lib/orders/transitions';
+import type { OrderStatus } from '@/lib/types/commerce';
 
 export async function GET(request: Request) {
   const adminUser = await getAuthenticatedAdmin('orders');
@@ -44,8 +46,9 @@ export async function PATCH(request: Request) {
   if (!admin) return NextResponse.json({ error: 'DB unavailable' }, { status: 503 });
 
   const body = await request.json();
-  const { orderId, nextStatus, cancellationReason, internalNotes } = body as {
+  const { orderId, nextStatus, cancellationReason, internalNotes, markRefunded } = body as {
     orderId: string;
+    markRefunded?: boolean;
     nextStatus?: string;
     cancellationReason?: string;
     internalNotes?: string;
@@ -68,7 +71,39 @@ export async function PATCH(request: Request) {
     updates.internal_notes = internalNotes;
   }
 
+  if (markRefunded) {
+    if (order.payment_status !== 'paid' || order.order_status !== 'cancelled') {
+      return NextResponse.json(
+        { error: 'Refund hanya bisa ditandai untuk pesanan lunas yang sudah dibatalkan.' },
+        { status: 400 }
+      );
+    }
+    updates.payment_status = 'refunded';
+    await admin.from('payments').update({ payment_status: 'refunded' }).eq('order_id', order.id);
+    await admin.from('order_status_history').insert({
+      order_id: order.id,
+      from_status: order.order_status,
+      to_status: order.order_status,
+      note: `Dana dikembalikan (refund) oleh ${adminUser.fullName}`,
+      actor_id: adminUser.userId,
+      actor_role: adminUser.primaryRole,
+    });
+    await createCustomerNotification({
+      userId: order.user_id,
+      type: 'payment_refunded',
+      title: `Refund Pesanan ${order.order_number}`,
+      message: 'Pembayaran pesananmu telah dikembalikan.',
+      linkUrl: `/account/orders/${order.order_number}`,
+    });
+  }
+
   if (nextStatus && nextStatus !== order.order_status) {
+    if (!canTransition(order.order_status as OrderStatus, nextStatus as OrderStatus, order.payment_status)) {
+      return NextResponse.json(
+        { error: `Perubahan status dari "${order.order_status}" ke "${nextStatus}" tidak diizinkan.` },
+        { status: 409 }
+      );
+    }
     if (nextStatus === 'cancelled' && (!cancellationReason || cancellationReason.trim().length < 3)) {
       return NextResponse.json(
         { error: 'Alasan pembatalan wajib diisi minimal 3 karakter.' },
@@ -172,7 +207,11 @@ export async function PATCH(request: Request) {
     actorId: adminUser.userId,
     actorEmail: adminUser.email,
     actorRole: adminUser.primaryRole,
-    action: nextStatus ? `update_order_status:${nextStatus}` : 'update_order_notes',
+    action: markRefunded
+      ? 'mark_order_refunded'
+      : nextStatus
+        ? `update_order_status:${nextStatus}`
+        : 'update_order_notes',
     entityType: 'orders',
     entityId: order.order_number,
     details: { nextStatus, cancellationReason },

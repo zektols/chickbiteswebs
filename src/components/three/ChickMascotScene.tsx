@@ -1,14 +1,98 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { ContactShadows, Environment, Float } from '@react-three/drei';
+import { ContactShadows, Environment, Float, PerformanceMonitor, useAnimations, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 
 interface MascotProps {
   scrollProgress?: number;
   reducedMotion?: boolean;
   onInteract?: () => void;
+  /** Public URL of the official GLB. When set, it replaces the procedural chick. */
+  modelUrl?: string | null;
+}
+
+/** Ease-out-back used for the short mascot entrance. */
+function entranceScale(t: number) {
+  const x = Math.min(1, Math.max(0, t / 0.9));
+  const c1 = 1.70158;
+  const c3 = c1 + 1;
+  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+}
+
+/**
+ * Official GLB mascot (public/models/chick-mascot.glb). Plays its first
+ * animation clip if present and follows the cursor like the procedural one.
+ */
+function GlbChickCharacter({
+  url,
+  scrollProgress = 0,
+  reducedMotion = false,
+  onInteract,
+}: MascotProps & { url: string }) {
+  const { scene, animations } = useGLTF(url);
+  const rootRef = useRef<THREE.Group>(null);
+  const { actions, names } = useAnimations(animations, rootRef);
+  useEffect(() => {
+    if (reducedMotion || names.length === 0) return;
+    const idle = actions[names.find((n) => /idle/i.test(n)) ?? names[0]];
+    idle?.reset().fadeIn(0.4).play();
+    return () => {
+      idle?.fadeOut(0.3);
+    };
+  }, [actions, names, reducedMotion]);
+  const bounce = useRef({ y: 0, v: 0 });
+  const [hovered, setHovered] = useState(false);
+  const fitted = useMemo(() => {
+    const clone = cloneSkinned(scene) as THREE.Group;
+    const box = new THREE.Box3().setFromObject(clone);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    const k = 2.1 / Math.max(size.x, size.y, size.z || 1);
+    clone.position.sub(center.multiplyScalar(k));
+    clone.scale.setScalar(k);
+    clone.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) {
+        o.castShadow = true;
+        o.receiveShadow = true;
+      }
+    });
+    return clone;
+  }, [scene]);
+
+  useFrame((state, delta) => {
+    const g = rootRef.current;
+    if (!g) return;
+    const t = state.clock.getElapsedTime();
+    g.rotation.y = THREE.MathUtils.lerp(g.rotation.y, state.pointer.x * 0.42 + scrollProgress * 0.55, 0.1);
+    g.rotation.x = THREE.MathUtils.lerp(g.rotation.x, -state.pointer.y * 0.18, 0.1);
+    const b = bounce.current;
+    if (b.y > 0 || b.v !== 0) {
+      b.y += b.v;
+      b.v -= 0.012;
+      if (b.y <= 0) b.y = b.v = 0;
+    }
+    g.position.y = (reducedMotion ? 0 : Math.sin(t * 2.1) * 0.04) + b.y;
+    const target = (reducedMotion ? 1 : entranceScale(t)) * (hovered ? 1.06 : 1);
+    g.scale.setScalar(THREE.MathUtils.lerp(g.scale.x, target, Math.min(1, delta * 10)));
+  });
+
+  return (
+    <group
+      ref={rootRef}
+      scale={reducedMotion ? 1 : 0.001}
+      onPointerOver={() => setHovered(true)}
+      onPointerOut={() => setHovered(false)}
+      onClick={() => {
+        bounce.current.v = 0.14;
+        onInteract?.();
+      }}
+    >
+      <primitive object={fitted} />
+    </group>
+  );
 }
 
 function SeasoningParticles({ reducedMotion }: { reducedMotion: boolean }) {
@@ -104,8 +188,9 @@ function ProceduralChickCharacter({
     const breathe = reducedMotion ? 0 : Math.sin(t * 2.1) * 0.04;
     rootRef.current.position.y = breathe + bounceY.current;
 
-    const targetScale = hovered ? 1.06 : 1;
-    const s = THREE.MathUtils.lerp(rootRef.current.scale.x, targetScale, 0.12);
+    const intro = reducedMotion ? 1 : entranceScale(t);
+    const targetScale = (hovered ? 1.06 : 1) * intro;
+    const s = t < 1 && !reducedMotion ? targetScale : THREE.MathUtils.lerp(rootRef.current.scale.x, targetScale, 0.12);
     rootRef.current.scale.set(s, s, s);
 
     // 3. Wing flutter on idle / hover / bounce
@@ -240,15 +325,38 @@ export function ChickMascotScene({
   scrollProgress = 0,
   reducedMotion = false,
   onInteract,
+  modelUrl = null,
 }: MascotProps) {
+  // Adaptive quality: start mid, drop resolution/shadows when frames suffer.
+  const [dpr, setDpr] = useState(1.5);
+  const [lowQuality, setLowQuality] = useState(false);
+
+  const procedural = (
+    <ProceduralChickCharacter
+      scrollProgress={scrollProgress}
+      reducedMotion={reducedMotion}
+      onInteract={onInteract}
+    />
+  );
+
   return (
     <Canvas
-      shadows
-      dpr={[1, 1.75]}
+      shadows={!lowQuality}
+      dpr={dpr}
+      frameloop={reducedMotion ? 'demand' : 'always'}
       camera={{ position: [0, 0.15, 4.1], fov: 36 }}
       gl={{ antialias: true, alpha: true }}
       className="h-full w-full"
     >
+      <PerformanceMonitor
+        bounds={() => [40, 58]}
+        onIncline={() => setDpr((d) => Math.min(1.75, d + 0.25))}
+        onDecline={() => setDpr((d) => Math.max(0.75, d - 0.25))}
+        onFallback={() => {
+          setDpr(0.75);
+          setLowQuality(true);
+        }}
+      />
       <ambientLight intensity={0.75} />
       <directionalLight
         position={[4, 6, 5]}
@@ -265,14 +373,21 @@ export function ChickMascotScene({
         rotationIntensity={reducedMotion ? 0 : 0.12}
         floatIntensity={reducedMotion ? 0 : 0.25}
       >
-        <ProceduralChickCharacter
-          scrollProgress={scrollProgress}
-          reducedMotion={reducedMotion}
-          onInteract={onInteract}
-        />
+        {modelUrl ? (
+          <Suspense fallback={procedural}>
+            <GlbChickCharacter
+              url={modelUrl}
+              scrollProgress={scrollProgress}
+              reducedMotion={reducedMotion}
+              onInteract={onInteract}
+            />
+          </Suspense>
+        ) : (
+          procedural
+        )}
       </Float>
 
-      <SeasoningParticles reducedMotion={reducedMotion} />
+      {!lowQuality && <SeasoningParticles reducedMotion={reducedMotion} />}
 
       <ContactShadows
         position={[0, -1.25, 0]}

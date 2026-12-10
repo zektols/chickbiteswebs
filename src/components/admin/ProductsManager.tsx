@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Copy, Plus, Trash2 } from 'lucide-react';
 import { useToast } from '@/components/providers/ToastProvider';
+import { ProductMediaManager, type ProductMediaItem } from './ProductMediaManager';
 import { formatExactIDR } from '@/lib/utils/format';
 
 interface CategoryOption {
@@ -27,7 +28,7 @@ interface AdminProductRow {
   seo_title: string;
   seo_description: string;
   category?: { name: string } | null;
-  media?: Array<{ id: string; media_url: string; media_type: string }>;
+  media?: ProductMediaItem[];
 }
 
 export function ProductsManager({
@@ -144,23 +145,6 @@ export function ProductsManager({
   const deleteProduct = async (id: string) => {
     await fetch(`/api/admin/products?id=${id}`, { method: 'DELETE' });
     showToast('Produk Dihapus');
-    router.refresh();
-  };
-
-  const attachMedia = async (productId: string) => {
-    if (!mediaUrl.trim()) return;
-    await fetch('/api/admin/products', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        id: productId,
-        add_media_url: mediaUrl.trim(),
-        add_media_type: mediaUrl.endsWith('.mp4') ? 'video' : 'image',
-        add_media_featured: true,
-      }),
-    });
-    setMediaUrl('');
-    showToast('Media Ditambahkan ke Produk');
     router.refresh();
   };
 
@@ -291,10 +275,17 @@ export function ProductsManager({
             />
           </div>
 
-          <div className="flex gap-2 items-end">
-            <div className="flex-1">
+          {editing ? (
+            <ProductMediaManager
+              key={editing.id}
+              productId={editing.id}
+              initialMedia={editing.media ?? []}
+              onChanged={() => router.refresh()}
+            />
+          ) : (
+            <div>
               <label className="block text-xs font-bold text-[#4A2615]">
-                URL Gambar/Video Produk (dari Media Library)
+                URL Gambar Utama (opsional)
               </label>
               <input
                 value={mediaUrl}
@@ -302,17 +293,11 @@ export function ProductsManager({
                 placeholder="https://..."
                 className="mt-1 w-full rounded-xl border border-[#4A2615]/15 bg-[#FFF8EB] px-3 py-2 text-sm"
               />
+              <p className="mt-1 text-[11px] text-[#24201D]/55">
+                Simpan produk dulu, lalu buka Edit untuk upload galeri gambar & video.
+              </p>
             </div>
-            {editing && (
-              <button
-                type="button"
-                onClick={() => attachMedia(editing.id)}
-                className="rounded-xl border border-[#4A2615]/20 px-4 py-2 text-xs font-bold text-[#4A2615]"
-              >
-                Attach Media
-              </button>
-            )}
-          </div>
+          )}
 
           <button
             type="submit"

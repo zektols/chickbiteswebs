@@ -1,3 +1,4 @@
+import { rateLimit } from '@/lib/security/rate-limit';
 import { NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
@@ -16,6 +17,9 @@ const ALLOWED_MIME = new Set([
 const MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
 
 export async function POST(request: Request) {
+  const limited = rateLimit(request, 'payments:proof', 8, 600000);
+  if (limited) return limited;
+
   const admin = createAdminSupabaseClient();
   const supabase = await createServerSupabaseClient();
   if (!admin || !supabase) {

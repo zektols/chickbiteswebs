@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { NotificationBell } from './NotificationBell';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -121,6 +122,8 @@ export function Navbar({
                 {itemCount}
               </span>
             </button>
+
+            <NotificationBell scope="customer" className="hidden sm:block" />
 
             <Link
               href="/account"

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { formatDateTimeID, formatExactIDR, formatOrderStatusLabel } from '@/lib/utils/format';
 import { useToast } from '@/components/providers/ToastProvider';
+import { OverviewCharts } from './OverviewCharts';
 
 interface OrderRow {
   id: string;
@@ -23,7 +24,7 @@ interface OrderRow {
   payment_status: string;
   order_status: string;
   created_at: string;
-  items?: Array<{ product_name: string; quantity: number; subtotal: number }>;
+  items?: Array<{ product_name: string; variant_name?: string | null; quantity: number; subtotal: number }>;
 }
 
 interface AdminNotifRow {
@@ -39,6 +40,7 @@ export function OverviewDashboard({
   activeProductsCount,
   lowStockItems,
   customersCount,
+  customers = [],
   notifications,
   recentLogs,
 }: {
@@ -46,6 +48,7 @@ export function OverviewDashboard({
   activeProductsCount: number;
   lowStockItems: Array<{ id: string; stock_quantity: number; low_stock_threshold: number; product?: { name: string } | null }>;
   customersCount: number;
+  customers?: Array<{ created_at: string }>;
   notifications: AdminNotifRow[];
   recentLogs: Array<{ id: string; actor_email: string; action: string; entity_type: string; created_at: string }>;
 }) {
@@ -217,6 +220,8 @@ export function OverviewDashboard({
           );
         })}
       </div>
+
+      <OverviewCharts orders={filteredOrders} customers={customers} />
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Best Selling + Recent Orders */}
