@@ -48,3 +48,9 @@ npm install
 npm run dev
 ```
 Buka `http://localhost:3000` untuk storefront dan `http://localhost:3000/admin` untuk dashboard admin.
+
+### 6. Deployment
+- Production: https://chickbites-seven.vercel.app (Vercel, tim `nacong2`).
+- Setiap push ke `main` otomatis ter-deploy lewat integrasi GitHub ↔ Vercel.
+- Env yang wajib di Vercel: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SITE_URL`.
+- Migration Supabase dijalankan berurutan: `001_chickbites_schema.sql`, `002_api_role_grants.sql`, lalu `seed.sql`.
