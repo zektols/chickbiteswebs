@@ -136,8 +136,16 @@ export function OverviewCharts({
     for (const o of orders) {
       if (o.order_status === 'cancelled') continue;
       for (const it of o.items ?? []) {
-        const name = it.variant_name?.trim();
-        if (!name || /^(default|regular|standar)/i.test(name)) continue;
+        // Flavors may be modelled as variants ("Keju") or as separate Cilin
+        // products with a generic pack variant ("Cilin Keju" / "Regular Pack").
+        const variant = it.variant_name?.trim() ?? '';
+        const generic = !variant || /^(default|regular|standar)/i.test(variant);
+        const name = generic
+          ? /^cilin\s+/i.test(it.product_name)
+            ? it.product_name.replace(/^cilin\s+/i, '')
+            : ''
+          : variant;
+        if (!name) continue;
         m.set(name, (m.get(name) ?? 0) + it.quantity);
       }
     }
