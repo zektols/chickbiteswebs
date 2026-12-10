@@ -87,26 +87,36 @@ export function HomeExperience({
     if (reducedMotion || !containerRef.current) return;
 
     const ctx = gsap.context(() => {
-      gsap.from('.hero-stagger', {
-        y: 28,
-        opacity: 0,
-        duration: 0.85,
-        stagger: 0.1,
-        ease: 'power3.out',
-      });
+      gsap.fromTo(
+        '.hero-stagger',
+        { y: 18, opacity: 0.2 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.7,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        }
+      );
 
       gsap.utils.toArray<HTMLElement>('.reveal-section').forEach((el) => {
-        gsap.from(el, {
-          y: 34,
-          opacity: 0,
-          duration: 0.8,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 84%',
-            once: true,
-          },
-        });
+        gsap.fromTo(
+          el,
+          { y: 24, opacity: 0.15 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.7,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 88%',
+              once: true,
+            },
+          }
+        );
       });
     }, containerRef);
 

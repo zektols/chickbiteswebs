@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 
 interface BrandLogoProps {
@@ -22,22 +22,42 @@ export function BrandLogo({
   darkBackground = false,
   asLink = true,
 }: BrandLogoProps) {
+  const imgRef = useRef<HTMLImageElement>(null);
+  const [imgReady, setImgReady] = useState(false);
   const [imgMissing, setImgMissing] = useState(false);
+
+  useEffect(() => {
+    queueMicrotask(() => {
+      const el = imgRef.current;
+      if (el && el.complete) {
+        if (el.naturalWidth > 0) {
+          setImgReady(true);
+        } else {
+          setImgMissing(true);
+        }
+      }
+    });
+  }, []);
 
   const imgDimensions =
     size === 'sm' ? 'h-9 w-auto' : size === 'lg' ? 'h-16 w-auto' : 'h-11 w-auto';
 
   const content = (
     <span className={`inline-flex items-center gap-3 ${className}`}>
-      {!imgMissing ? (
+      {!imgMissing && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
+          ref={imgRef}
           src="/images/chickbites-logo.png"
           alt="CHICKBITES Official Logo"
+          onLoad={() => setImgReady(true)}
           onError={() => setImgMissing(true)}
-          className={`${imgDimensions} object-contain select-none`}
+          className={`${imgDimensions} object-contain select-none ${
+            imgReady ? 'block' : 'hidden'
+          }`}
         />
-      ) : (
+      )}
+      {(!imgReady || imgMissing) && (
         <span className="inline-flex flex-col leading-none">
           <span
             className={`font-display font-extrabold tracking-tight ${
@@ -63,7 +83,10 @@ export function BrandLogo({
   if (!asLink) return content;
 
   return (
-    <Link href="/" className="inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E97826] rounded-lg">
+    <Link
+      href="/"
+      className="inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E97826] rounded-lg"
+    >
       {content}
     </Link>
   );
